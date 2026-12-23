@@ -4,18 +4,14 @@ name: Research skills contracts
 'on':
   push:
     paths:
-      - 'yichen-web-research/**'
       - 'yichen-unified-search/**'
       - 'yichen-content-archive/**'
       - 'yichen-bookmarks-export/**'
       - 'yichen-asr/**'
       - 'plugins/yichen-grok-consult/**'
-      - 'yichen-chatgpt/**'
-      - 'yichen-wechat-mp-batch-exporter/**'
       - 'yichen-wechat-reader/**'
       - 'scripts/sync_wechat_reader.py'
       - 'scripts/reader.lock.json'
-      - 'yichen-mac-wechat-dual-open/**'
       - 'yichen-agent-memory/**'
       - 'scripts/compare_installed_skills.py'
       - 'docs/skill-maintenance.md'
@@ -27,18 +23,14 @@ name: Research skills contracts
       - '.github/requirements-research-skills.txt'
   pull_request:
     paths:
-      - 'yichen-web-research/**'
       - 'yichen-unified-search/**'
       - 'yichen-content-archive/**'
       - 'yichen-bookmarks-export/**'
       - 'yichen-asr/**'
       - 'plugins/yichen-grok-consult/**'
-      - 'yichen-chatgpt/**'
-      - 'yichen-wechat-mp-batch-exporter/**'
       - 'yichen-wechat-reader/**'
       - 'scripts/sync_wechat_reader.py'
       - 'scripts/reader.lock.json'
-      - 'yichen-mac-wechat-dual-open/**'
       - 'yichen-agent-memory/**'
       - 'scripts/compare_installed_skills.py'
       - 'docs/skill-maintenance.md'
@@ -81,11 +73,8 @@ jobs:
         run: |
           python -m py_compile yichen-unified-search/scripts/*.py
           python -m py_compile yichen-unified-search/tests/*.py
-          python -m py_compile yichen-web-research/scripts/*.py
-          python -m py_compile yichen-web-research/tests/*.py
           python -m py_compile yichen-content-archive/scripts/*.py
           python -m py_compile yichen-content-archive/tests/*.py
-          python -m py_compile yichen-wechat-mp-batch-exporter/scripts/*.py
           python -m py_compile yichen-wechat-reader/scripts/*.py scripts/sync_wechat_reader.py
           python -m py_compile yichen-asr/scripts/*.py
           python -m py_compile yichen-asr/scripts/backends/*.py
@@ -97,16 +86,9 @@ jobs:
             -s yichen-unified-search/tests \
             -p 'test_*.py'
 
-      - name: Run web-research contracts
-        run: |
-          python -m unittest discover \
-            -s yichen-web-research/tests \
-            -p 'test_*.py'
-
-      - name: Run archive and no-client-control contracts
+      - name: Run archive contracts
         run: |
           python -m unittest discover -s yichen-content-archive/tests -p 'test_*.py'
-          python -m unittest discover -s yichen-mac-wechat-dual-open/tests -p 'test_*.py'
 
       - name: Install media contract-test runtime
         run: |
@@ -123,12 +105,6 @@ jobs:
           python -IB scripts/sync_wechat_reader.py
           python -IB -m unittest discover -s yichen-wechat-reader/tests
 
-      - name: Check public article choices
-        run: python -m unittest discover -s yichen-wechat-mp-batch-exporter/tests -p 'test_*.py'
-
-      - name: Check the single ChatGPT entry
-        run: python -m unittest discover -s yichen-chatgpt/tests -p 'test_*.py'
-
       - name: Check read-only version comparison
         run: python scripts/compare_installed_skills.py --local-root /nonexistent-skills-root
 
@@ -139,7 +115,7 @@ jobs:
             plugins/yichen-grok-consult/mcp/authenticated-fallback-policy.test.mjs
 
       - name: Validate the research Skill family
-        run: python yichen-web-research/scripts/validate_family.py
+        run: python yichen-unified-search/scripts/validate_family.py
 
       - name: Reject private paths and credential-shaped values
         run: |
@@ -148,17 +124,13 @@ jobs:
           import re
 
           roots = [
-              Path('yichen-web-research'),
               Path('yichen-unified-search'),
               Path('plugins/yichen-grok-consult'),
-              Path('yichen-chatgpt'),
-              Path('yichen-wechat-mp-batch-exporter'),
               Path('yichen-wechat-reader'),
               Path('yichen-content-archive'),
               Path('yichen-asr'),
               Path('yichen-bookmarks-export'),
               Path('yichen-agent-memory'),
-              Path('yichen-mac-wechat-dual-open'),
           ]
           explicit_files = [
               Path('README.md'),
